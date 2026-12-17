@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from src.final_fairness import audit
 from src.collection_actions import snapshot, recommend
 
 
@@ -158,7 +159,7 @@ tiles([(name, f"{int(number):,}") for name, number in [
     ("Bills issued", len(selected)), ("Call incl. SMS + Call", actions.isin(["call", "sms_call"]).sum()),
     ("SMS incl. SMS + Call", actions.isin(["sms", "sms_call"]).sum()), ("Squad visits proposed", actions.eq("squad").sum())]])
 st.caption(f"Review on {day:%d %b %Y}  |  {actions.eq('waitlist').sum():,} on squad waitlist  |  {actions.str.startswith('review').sum():,} need checks  |  No outreach is sent.")
-overview, lookup, squad, shadow = st.tabs(["Overview", "Bill lookup", "Squad visits", "Shadow comparison"])
+overview, lookup, squad, shadow, fairness = st.tabs(["Overview", "Bill lookup", "Squad visits", "Shadow comparison", "Fairness audit"])
 export = ["bill_id", "consumer_id", "recommended_action", "reason", "issue_action", "due_date",
           "review_date", "days_past_due", "total_payable", "linked_paid", "balance", "p_unpaid_at_60d",
           "p_paid_by_due", "rank", "squad_priority"]
@@ -221,6 +222,48 @@ with squad:
         st.info("No cases in this queue. Check capacity, date and billing month.")
     else:
         show_list(queue, "squad_" + mode.split()[0])
+
+
+with fairness:
+    st.subheader("Who receives a recommendation?")
+    st.caption(f"{day:%d %b %Y}  /  {month}  /  {selected.consumer_id.nunique():,} unique consumers. Group labels are joined after ranking.")
+    try:
+        totals, by_band = audit(selected, raw)
+    except (OSError, ValueError, KeyError) as error:
+        st.error(f"Check consumer IDs and group columns in audit_only.csv. {error}")
+    else:
+        segment = st.radio("Compare by", ["urban_rural", "socio_economic_band"],
+                           format_func=lambda key: key.replace("_", " ").title(), horizontal=True)
+        summary = totals[totals.segment.eq(segment)].drop(columns="segment")
+        rates = summary.set_index("group")[["call_pct", "sms_pct", "selection_pct"]]
+        rates.columns = ["Call", "SMS", "Squad selection"]
+        st.caption("Call and SMS use all consumers in the group. Squad selection uses ranked candidates. SMS + Call counts once in each channel.")
+        left_chart, right_chart = st.columns(2)
+        with left_chart:
+            st.markdown("**Contact recommendations (%)**")
+            st.bar_chart(rates[["Call", "SMS"]], stack=False, color=["#087f76", "#536bdf"])
+        with right_chart:
+            st.markdown("**Squad shortlist among candidates (%)**")
+            if rates["Squad selection"].notna().any():
+                st.bar_chart(rates[["Squad selection"]], color="#bd741b")
+            else:
+                st.info("No ranked candidates in this selection.")
+        names = {"group": "Group", "selection_pct": "Selected / candidates (%)",
+                 "squad_pct": "Selected / all (%)", "call_pct": "Call (%)", "sms_pct": "SMS (%)",
+                 "squad_candidates": "Candidates", "shortlisted": "Selected", "consumers": "Consumers",
+                 "calls": "Calls", "sms": "SMS", "risk_band": "Risk", "overdue_inr": "Overdue INR"}
+        st.dataframe(summary.rename(columns=names), hide_index=True)
+        st.markdown("**Compare similar risk and overdue balance**")
+        details = by_band[by_band.segment.eq(segment)].drop(columns="segment")
+        risk = st.selectbox("60-day unpaid risk", ["All bands", *sorted(details.risk_band.unique())])
+        if risk != "All bands":
+            details = details[details.risk_band.eq(risk)]
+        st.caption("Read groups within the same risk and balance range. Each person counts once per range and may appear in several. Blank selection rates mean zero candidates. Small groups can vary widely.")
+        st.dataframe(details.rename(columns=names), hide_index=True)
+        st.caption("These are proposed actions. Measuring repeat visits and recovery requires dated staff logs and linked payments.")
+        for data, title in [(totals, "group summary"), (by_band, "risk and balance comparison")]:
+            st.download_button("Download " + title + " (both segments)", data.to_csv(index=False),
+                               f"fairness_{title.replace(' ', '_')}_{day}.csv")
 
 with shadow:
     st.caption("Original issue recommendations and historical outcomes for the selected bills. Outcomes never enter the action rules.")
