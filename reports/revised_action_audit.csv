@@ -1,0 +1,6 @@
+group,bills,call_pct,sms_pct,review_contact_pct,segment
+Rural,1813,41.42,29.18,5.68,urban_rural
+Urban,2909,36.99,30.84,5.36,urban_rural
+High,924,30.19,32.14,4.87,socio_economic_band
+Low,1639,45.64,28.07,5.86,socio_economic_band
+Middle,2159,37.05,30.99,5.47,socio_economic_band

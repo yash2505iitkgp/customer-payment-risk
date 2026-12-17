@@ -1,0 +1,6 @@
+segment,group,bills,actual_paid,actual_unpaid,false_flag_pct,missed_unpaid_pct
+urban_rural,Rural,4496,1396,3100,2.44,18.97
+urban_rural,Urban,7141,2503,4638,1.96,21.26
+socio_economic_band,High,2272,939,1333,1.7,24.68
+socio_economic_band,Low,4050,1122,2928,3.12,17.52
+socio_economic_band,Middle,5315,1838,3477,1.74,21.05

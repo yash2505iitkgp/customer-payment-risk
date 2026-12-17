@@ -1,0 +1,3 @@
+target,total_bills,positive_rate,average_precision,brier_score
+unpaid_at_60d,11637,0.6649,0.9776,0.137
+paid_by_due,11637,0.1992,0.8685,0.0443

@@ -1,0 +1,1 @@
+﻿consumer_id,bill_id,billing_cycle,eligibility_status,assignment_arm,assigned_at,recommended_action,recommended_at,actual_action,action_at,override_reason,action_cost,due_date,paid_by_due,unpaid_at_60d,amount_recovered_60d,outcome_observed_at

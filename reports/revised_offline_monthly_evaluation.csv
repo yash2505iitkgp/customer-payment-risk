@@ -1,0 +1,5 @@
+billing_month,bills,call_recommended,sms_recommended,review_contact_recommended,no_action_recommended,unpaid_at_60d_brier,unpaid_at_60d_average_precision,paid_by_due_brier,paid_by_due_average_precision
+2025-09,123,60,31,11,21,0.0805,0.9748,0.0293,0.8515
+2025-10,4581,2222,1074,245,1040,0.086,0.9831,0.0291,0.8716
+2025-11,4692,2386,1015,253,1038,0.1572,0.9801,0.0274,0.8836
+2025-12,2241,1149,468,123,501,0.2018,0.9832,0.031,0.8663

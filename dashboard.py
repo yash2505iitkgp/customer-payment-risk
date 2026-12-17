@@ -1,0 +1,264 @@
+from html import escape
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from src.collection_actions import snapshot, recommend
+
+
+st.set_page_config(page_title="Consumer Payment Risk", layout="wide")
+
+REPORT_PATH = Path(__file__).resolve().parent / "reports" / "shadow_comparison.csv"
+ACTIONS = {
+    "squad": ("Squad visit", "#008b78"),
+    "waitlist": ("Squad waitlist", "#b37421"),
+    "sms_call": ("SMS + Call", "#455bbc"),
+    "review_balance": ("Balance review", "#bd6841"),
+    "superseded": ("Linked case", "#8b98aa"),
+    "call": ("Call", "#087f76"),
+    "sms": ("SMS", "#536bdf"),
+    "review_contact": ("Contact review", "#ba741e"),
+    "review_eligibility": ("Eligibility review", "#9a5cb9"),
+    "no_action": ("No action", "#71849a"),
+}
+REQUIRED = {
+    "bill_id", "billing_month", "as_of_date", "recommended_action", "reason_code",
+    "p_unpaid_at_60d", "p_paid_by_due", "staff_actual_action",
+}
+STAFF_CHANNELS = {"call", "sms", "visit", "no_action"}
+
+st.markdown(
+    """
+    <style>
+    .block-container { max-width: 1320px; padding-top: 2.8rem; padding-bottom: 3rem; }
+    .risk-hero {
+        color: #f4fbff; background: linear-gradient(115deg, #122542, #134956);
+        border: 1px solid #286474; border-radius: 22px; padding: clamp(22px, 4vw, 42px);
+        margin-bottom: 10px;
+    }
+    .risk-hero h1 { color: #f4fbff; font-size: clamp(1.8rem, 4vw, 3rem);
+        line-height: 1.08; margin: 0 0 10px; padding: 0; letter-spacing: -.035em; }
+    .risk-hero p { color: #c7e8ea; margin: 0; max-width: 42rem; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px; margin: 6px 0 16px; }
+    .risk-tile, .risk-panel { background: #f6f9fc; color: #142840;
+        border: 1px solid #d5e2eb; border-radius: 16px; overflow-wrap: anywhere; }
+    .risk-tile { padding: 17px; }
+    .risk-tile span { color: #435b73; font-weight: 600; font-size: .84rem; }
+    .risk-tile strong { display: block; font-size: clamp(1.45rem, 3vw, 2.1rem);
+        letter-spacing: -.04em; line-height: 1.24; margin-top: 5px; }
+    .risk-panel { padding: 15px 17px; }
+    .action-row { display: grid; grid-template-columns: minmax(100px, 1fr) 2fr auto;
+        gap: 12px; align-items: center; padding: 6px 0; }
+    .action-track { height: 8px; background: #e1e9f1; border-radius: 99px; overflow: hidden; }
+    .action-fill { display: block; height: 100%; border-radius: 99px; }
+    .action-count { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums; }
+    @media (max-width: 780px) { .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
+    <section class="risk-hero">
+      <h1>Consumer Payment Risk</h1>
+      <p>Review recommended collection actions, payment risk and shadow-mode coverage for the supplied dataset.</p>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+def label(action):
+    return ACTIONS.get(action, (str(action).replace("_", " ").title(), ""))[0]
+
+
+def tiles(entries):
+    cards = "".join(
+        f'<div class="risk-tile"><span>{escape(name)}</span><strong>{escape(value)}</strong></div>'
+        for name, value in entries
+    )
+    st.markdown(f'<div class="metric-grid">{cards}</div>', unsafe_allow_html=True)
+
+
+def action_breakdown(frame):
+    counts = frame["recommended_action"].value_counts()
+    rows = []
+    for action in dict.fromkeys([*ACTIONS, *counts.index]):
+        count = int(counts.get(action, 0))
+        if not count:
+            continue
+        pct = 100 * count / len(frame)
+        color = ACTIONS.get(action, ("", "#71849a"))[1]
+        rows.append(
+            f'<div class="action-row"><span>{escape(label(action))}</span>'
+            f'<div class="action-track" aria-hidden="true"><span class="action-fill" '
+            f'style="width:{pct:.2f}%;background:{color}"></span></div>'
+            f'<span class="action-count"><strong>{count:,}</strong><br>{pct:.1f}%</span></div>'
+        )
+    st.markdown(f'<div class="risk-panel">{"".join(rows)}</div>', unsafe_allow_html=True)
+
+
+def format_probability(value):
+    return "Unavailable" if pd.isna(value) else f"{value:.1%}"
+
+
+try:
+    bills = pd.read_csv(REPORT_PATH, dtype="string")
+except (OSError, pd.errors.ParserError, pd.errors.EmptyDataError):
+    st.error("Could not read reports/shadow_comparison.csv.")
+    st.stop()
+
+missing = REQUIRED - set(bills.columns)
+if missing:
+    st.error("Missing CSV columns: " + ", ".join(sorted(missing)))
+    st.stop()
+if bills.empty:
+    st.info("The report has no bills to display.")
+    st.stop()
+bills["bill_id"] = bills["bill_id"].str.strip().str.upper()
+if bills["bill_id"].fillna("").eq("").any() or bills["bill_id"].duplicated().any():
+    st.error("The report must have one row per unique, non-empty bill ID.")
+    st.stop()
+
+for column in ("p_unpaid_at_60d", "p_paid_by_due"):
+    bills[column] = pd.to_numeric(bills[column], errors="coerce")
+    bills[column] = bills[column].where(bills[column].between(0, 1))
+bills["billing_month"] = bills["billing_month"].str.strip().replace("", pd.NA)
+bills["recommended_action"] = (
+    bills["recommended_action"].fillna("").str.strip().str.lower()
+    .replace("", "unavailable")
+)
+bills["staff_actual_action"] = bills["staff_actual_action"].fillna("").str.strip().str.lower()
+
+raw = REPORT_PATH.parent.parent / "data" / "raw"
+
+
+@st.cache_data(show_spinner="Matching bills and payments...", max_entries=4)
+def read_snapshot(scores, day, version):
+    return snapshot(raw, scores, day)
+
+
+with st.sidebar:
+    st.header("Collection policy")
+    st.caption("Offline replay | Editable assumptions")
+    day = st.date_input("Review date", value=pd.Timestamp("2025-12-16").date(),
+                        min_value=pd.to_datetime(bills.as_of_date).min().date(),
+                        max_value=pd.Timestamp("2025-12-16").date())
+    threshold = st.number_input("Minimum overdue balance (INR)", 1, value=2000, step=100)
+    cost = st.number_input("Cost per visit (INR)", 1, value=200, step=10)
+    slots = st.number_input("Visit slots across all months", 0, value=50)
+    wait = st.number_input("Days overdue before SMS follow-up call", 1, value=5)
+    st.caption("High risk starts at 30%. The last available payment date is 16 Dec 2025. Confirm eligibility and current balance before any visit.")
+
+fields = ["bill_id", "recommended_action", "reason_code", "p_unpaid_at_60d", "p_paid_by_due"]
+base = read_snapshot(bills[fields], day, tuple((f.name, f.stat().st_mtime_ns) for f in sorted(raw.glob("*.csv"))))
+decisions = recommend(base, threshold, cost, slots, wait).merge(
+    bills[["bill_id", "billing_month"]], on="bill_id", validate="1:1")
+month = st.selectbox("Billing month", ["All months", *sorted(decisions.billing_month.dropna().unique())])
+selected = decisions if month == "All months" else decisions[decisions.billing_month.eq(month)]
+actions = selected.recommended_action
+tiles([(name, f"{int(number):,}") for name, number in [
+    ("Bills issued", len(selected)), ("Call incl. SMS + Call", actions.isin(["call", "sms_call"]).sum()),
+    ("SMS incl. SMS + Call", actions.isin(["sms", "sms_call"]).sum()), ("Squad visits proposed", actions.eq("squad").sum())]])
+st.caption(f"Review on {day:%d %b %Y}  |  {actions.eq('waitlist').sum():,} on squad waitlist  |  {actions.str.startswith('review').sum():,} need checks  |  No outreach is sent.")
+overview, lookup, squad, shadow = st.tabs(["Overview", "Bill lookup", "Squad visits", "Shadow comparison"])
+export = ["bill_id", "consumer_id", "recommended_action", "reason", "issue_action", "due_date",
+          "review_date", "days_past_due", "total_payable", "linked_paid", "balance", "p_unpaid_at_60d",
+          "p_paid_by_due", "rank", "squad_priority"]
+
+
+def show_list(rows, title):
+    view = rows.sort_values(["rank", "bill_id"])[export].copy()
+    view["recommended_action"] = view.recommended_action.map(label)
+    view["due_date"] = view.due_date.dt.date
+    st.dataframe(view, hide_index=True, column_config={
+        "bill_id": "Bill ID", "recommended_action": "Recommendation", "reason": "Why",
+        "balance": st.column_config.NumberColumn("Balance (INR)", format="%.2f")})
+    st.download_button("Download " + title, view.to_csv(index=False).encode("utf-8-sig"), f"{title}_{day}.csv")
+
+
+with overview:
+    left, right = st.columns([1, 1.5], gap="large")
+    with left:
+        st.subheader("Action breakdown")
+        action_breakdown(selected)
+    with right:
+        st.subheader("Collection worklist")
+        choice = st.selectbox("Filter action", ["all", *[a for a in ACTIONS if actions.eq(a).any()]], format_func=label)
+        show_list(selected if choice == "all" else selected[actions.eq(choice)], "recommendations")
+    st.caption("Linked cases are grouped to avoid duplicate outreach. A blank balance requires payment reconciliation.")
+
+with lookup:
+    st.subheader("Bill lookup")
+    samples = selected.sort_values("rank").drop_duplicates("recommended_action")
+    st.caption("Examples in this selection  |  " + "  ·  ".join(
+        f"{label(r.recommended_action)} {r.bill_id}" for r in samples.itertuples()
+        if r.recommended_action in ["call", "sms", "squad", "sms_call"]))
+    key = st.text_input("Bill ID or consumer ID across all months", placeholder="C004602-36").strip().upper()
+    if key:
+        found = decisions[decisions.bill_id.eq(key) | decisions.consumer_id.eq(key)]
+        if found.empty:
+            st.info("No scored bill found by this review date. Check the ID or select a later date.")
+        for _, row in found.sort_values("bill_date", ascending=False).iterrows():
+            st.markdown(f"#### {row.bill_id}  /  {label(row.recommended_action)}")
+            st.info(row.reason)
+            tiles([("At bill issue", label(row.issue_action)), ("Review recommendation", label(row.recommended_action)),
+                   ("Balance (INR)", "Check ledger" if pd.isna(row.balance) else f"{row.balance:,.2f}"),
+                   ("Days overdue", str(max(0, row.days_past_due)))])
+            st.write(f"Due {row.due_date.date()}  |  Bill INR {row.total_payable:,.2f}  |  Linked receipts INR {row.linked_paid:,.2f}")
+            st.write(f"60-day unpaid risk {format_probability(row.p_unpaid_at_60d)}  |  Paid by due probability {format_probability(row.p_paid_by_due)}")
+            if pd.notna(row["rank"]):
+                st.warning(f"Squad rank {row['rank']} of {decisions['rank'].count()}  |  {slots} slots  |  Priority {row.squad_priority:.2f}. Staff approval required.")
+            if row.recommended_action == "superseded":
+                related = decisions[decisions.consumer_id.eq(row.consumer_id) & decisions.recommended_action.ne("superseded")]
+                st.write("Related bills", ", ".join(f"{r.bill_id} ({label(r.recommended_action)})" for r in related.itertuples()))
+
+with squad:
+    st.subheader("Squad visit recommendations")
+    st.caption(f"Risk >= 30% and overdue balance >= INR {threshold:,}. One overdue case per consumer. Priority = issue risk x estimated balance / visit cost. Assumes equal visit effectiveness. Confirm ledger, protections and permissions with staff.")
+    candidates = selected[selected["rank"].notna()]
+    st.write(f"{len(candidates):,} candidates in view. Capacity applies across all months.")
+    mode = st.radio("Queue", ["Shortlist", "Waitlist", "All candidates"], horizontal=True)
+    queue = candidates if mode == "All candidates" else candidates[candidates.recommended_action.eq("squad" if mode == "Shortlist" else "waitlist")]
+    if queue.empty:
+        st.info("No cases in this queue. Check capacity, date and billing month.")
+    else:
+        show_list(queue, "squad_" + mode.split()[0])
+
+with shadow:
+    st.caption("Original issue recommendations and historical outcomes for the selected bills. Outcomes never enter the action rules.")
+    selected = bills[bills.bill_id.isin(selected.bill_id)]
+    actions = selected.recommended_action
+    for title, target, score in [
+        ("60-day unpaid", "zip_unpaid_at_60d", "p_unpaid_at_60d"),
+        ("Paid by due date", "zip_paid_by_due", "p_paid_by_due"),
+    ]:
+        if target in selected:
+            actual = pd.to_numeric(selected[target], errors="coerce")
+            valid = actual.isin([0, 1]) & selected[score].notna()
+            if valid.any():
+                with st.expander(f"{title} model performance"):
+                    actual = actual[valid]
+                    predicted = selected.loc[valid, score]
+                    a, b, c = st.columns(3)
+                    a.metric("Verified outcomes", f"{len(actual):,}")
+                    b.metric("Observed outcome rate", f"{actual.mean():.1%}")
+                    c.metric("Brier score", f"{((predicted - actual) ** 2).mean():.4f}")
+                    st.caption("Retrospective evaluation on supplied payment labels. Lower Brier score indicates lower probability error.")
+
+    st.subheader("Staff action coverage")
+    staff = selected["staff_actual_action"]
+    recorded = staff.isin(STAFF_CHANNELS)
+    unknown = staff.ne("") & ~recorded
+    column_a, column_b, column_c = st.columns(3)
+    column_a.metric("Staff actions recorded", f"{recorded.sum():,}")
+    column_b.metric("Staff actions missing", f"{staff.eq('').sum():,}")
+    column_c.metric("Coverage", f"{recorded.mean():.1%}")
+    if unknown.any():
+        st.warning(f"{unknown.sum():,} staff action values need review. Expected call, sms, visit or no_action.")
+    if recorded.any():
+        comparison = pd.crosstab(
+            actions[recorded].map(label).rename("Model recommendation"),
+            staff[recorded].map(label).rename("Staff action"),
+        )
+        st.dataframe(comparison)
+    else:
+        st.info("Staff action comparison will appear when actual records are available for this selection.")
+

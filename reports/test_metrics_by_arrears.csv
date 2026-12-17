@@ -1,0 +1,5 @@
+has_arrears,target,total_bills,positive_rate,average_precision,brier_score
+False,unpaid_at_60d,4484,0.0018,0.0021,0.0062
+False,paid_by_due,4484,0.8684,0.8725,0.1454
+True,unpaid_at_60d,14209,0.5953,0.975,0.0757
+True,paid_by_due,14209,0.0075,0.0128,0.0148

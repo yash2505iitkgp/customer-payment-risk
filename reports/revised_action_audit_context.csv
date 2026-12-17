@@ -1,0 +1,6 @@
+segment,group,paid_bills,actual_unpaid_pct,call_pct,call_among_paid_pct
+urban_rural,Rural,1021,43.68,41.42,6.56
+urban_rural,Urban,1799,38.16,36.99,7.17
+socio_economic_band,High,645,30.19,30.19,5.58
+socio_economic_band,Low,874,46.67,45.64,10.07
+socio_economic_band,Middle,1301,39.74,37.05,5.53
