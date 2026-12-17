@@ -1,0 +1,6 @@
+segment,group,consumers,calls,sms,squad_candidates,shortlisted,call_pct,sms_pct,squad_pct,selection_pct
+socio_economic_band,High,949,219,147,269,4,23.08,15.49,0.42,1.49
+socio_economic_band,Low,1703,391,210,680,25,22.96,12.33,1.47,3.68
+socio_economic_band,Middle,2238,532,286,772,21,23.77,12.78,0.94,2.72
+urban_rural,Rural,1887,428,218,706,21,22.68,11.55,1.11,2.97
+urban_rural,Urban,3003,714,425,1015,29,23.78,14.15,0.97,2.86

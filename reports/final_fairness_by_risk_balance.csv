@@ -1,0 +1,145 @@
+segment,risk_band,overdue_inr,group,consumers,calls,sms,squad_candidates,shortlisted,call_pct,sms_pct,squad_pct,selection_pct
+socio_economic_band,30-<50%,"(0, 2k]",High,8,8,8,0,0,100.0,100.0,0.0,
+socio_economic_band,30-<50%,"(0, 2k]",Low,21,19,19,0,0,90.48,90.48,0.0,
+socio_economic_band,30-<50%,"(0, 2k]",Middle,20,18,18,0,0,90.0,90.0,0.0,
+socio_economic_band,30-<50%,"(15k, 50k]",Middle,1,0,0,1,0,0.0,0.0,0.0,0.0
+socio_economic_band,30-<50%,"(2k, 5k]",High,32,0,0,30,0,0.0,0.0,0.0,0.0
+socio_economic_band,30-<50%,"(2k, 5k]",Low,84,0,0,80,0,0.0,0.0,0.0,0.0
+socio_economic_band,30-<50%,"(2k, 5k]",Middle,91,0,0,89,0,0.0,0.0,0.0,0.0
+socio_economic_band,30-<50%,"(5k, 15k]",High,8,0,0,6,0,0.0,0.0,0.0,0.0
+socio_economic_band,30-<50%,"(5k, 15k]",Low,5,0,0,5,0,0.0,0.0,0.0,0.0
+socio_economic_band,30-<50%,"(5k, 15k]",Middle,13,0,0,11,0,0.0,0.0,0.0,0.0
+socio_economic_band,30-<50%,0,High,38,21,1,0,0,55.26,2.63,0.0,
+socio_economic_band,30-<50%,0,Low,55,25,4,0,0,45.45,7.27,0.0,
+socio_economic_band,30-<50%,0,Middle,98,51,2,0,0,52.04,2.04,0.0,
+socio_economic_band,30-<50%,Unknown,High,83,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,30-<50%,Unknown,Low,125,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,30-<50%,Unknown,Middle,159,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,50-<80%,"(15k, 50k]",Low,4,0,0,4,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,"(15k, 50k]",Middle,2,0,0,2,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,"(2k, 5k]",High,31,0,0,30,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,"(2k, 5k]",Low,49,0,0,46,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,"(2k, 5k]",Middle,71,0,0,63,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,"(5k, 15k]",High,26,0,0,23,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,"(5k, 15k]",Low,41,0,0,37,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,"(5k, 15k]",Middle,57,0,0,53,0,0.0,0.0,0.0,0.0
+socio_economic_band,50-<80%,0,High,36,9,0,0,0,25.0,0.0,0.0,
+socio_economic_band,50-<80%,0,Low,76,26,0,0,0,34.21,0.0,0.0,
+socio_economic_band,50-<80%,0,Middle,75,24,0,0,0,32.0,0.0,0.0,
+socio_economic_band,50-<80%,Unknown,High,64,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,50-<80%,Unknown,Low,129,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,50-<80%,Unknown,Middle,150,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,80-<95%,"(15k, 50k]",High,2,0,0,2,0,0.0,0.0,0.0,0.0
+socio_economic_band,80-<95%,"(15k, 50k]",Low,5,0,0,5,0,0.0,0.0,0.0,0.0
+socio_economic_band,80-<95%,"(15k, 50k]",Middle,3,0,0,3,0,0.0,0.0,0.0,0.0
+socio_economic_band,80-<95%,"(50k, 150k]",Middle,2,0,0,2,0,0.0,0.0,0.0,0.0
+socio_economic_band,80-<95%,"(5k, 15k]",High,32,0,0,30,0,0.0,0.0,0.0,0.0
+socio_economic_band,80-<95%,"(5k, 15k]",Low,80,0,0,71,0,0.0,0.0,0.0,0.0
+socio_economic_band,80-<95%,"(5k, 15k]",Middle,79,0,0,70,0,0.0,0.0,0.0,0.0
+socio_economic_band,80-<95%,0,High,25,5,0,0,0,20.0,0.0,0.0,
+socio_economic_band,80-<95%,0,Low,48,16,0,0,0,33.33,0.0,0.0,
+socio_economic_band,80-<95%,0,Middle,53,15,0,0,0,28.3,0.0,0.0,
+socio_economic_band,80-<95%,Unknown,High,31,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,80-<95%,Unknown,Low,88,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,80-<95%,Unknown,Middle,95,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,95-100%,"(150k, 300k]",High,7,0,0,7,3,0.0,0.0,42.86,42.86
+socio_economic_band,95-100%,"(150k, 300k]",Low,17,0,0,16,11,0.0,0.0,64.71,68.75
+socio_economic_band,95-100%,"(150k, 300k]",Middle,22,0,0,18,11,0.0,0.0,50.0,61.11
+socio_economic_band,95-100%,"(15k, 50k]",High,74,0,0,70,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(15k, 50k]",Low,254,0,0,230,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(15k, 50k]",Middle,260,0,0,239,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(50k, 150k]",High,28,0,0,26,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(50k, 150k]",Low,85,0,0,80,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(50k, 150k]",Middle,90,0,0,83,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(5k, 15k]",High,48,0,0,44,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(5k, 15k]",Low,106,0,0,92,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,"(5k, 15k]",Middle,144,0,0,128,0,0.0,0.0,0.0,0.0
+socio_economic_band,95-100%,0,High,129,41,0,0,0,31.78,0.0,0.0,
+socio_economic_band,95-100%,0,Low,334,104,0,0,0,31.14,0.0,0.0,
+socio_economic_band,95-100%,0,Middle,366,114,0,0,0,31.15,0.0,0.0,
+socio_economic_band,95-100%,>300k,High,1,0,0,1,1,0.0,0.0,100.0,100.0
+socio_economic_band,95-100%,>300k,Low,14,0,0,14,14,0.0,0.0,100.0,100.0
+socio_economic_band,95-100%,>300k,Middle,11,0,0,10,10,0.0,0.0,90.91,100.0
+socio_economic_band,95-100%,Unknown,High,189,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,95-100%,Unknown,Low,498,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,95-100%,Unknown,Middle,539,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,<30%,"(0, 2k]",High,134,96,24,0,0,71.64,17.91,0.0,
+socio_economic_band,<30%,"(0, 2k]",Low,205,142,27,0,0,69.27,13.17,0.0,
+socio_economic_band,<30%,"(0, 2k]",Middle,296,209,42,0,0,70.61,14.19,0.0,
+socio_economic_band,<30%,"(15k, 50k]",High,7,3,2,0,0,42.86,28.57,0.0,
+socio_economic_band,<30%,"(15k, 50k]",Low,9,7,1,0,0,77.78,11.11,0.0,
+socio_economic_band,<30%,"(15k, 50k]",Middle,15,11,2,0,0,73.33,13.33,0.0,
+socio_economic_band,<30%,"(2k, 5k]",High,38,24,5,0,0,63.16,13.16,0.0,
+socio_economic_band,<30%,"(2k, 5k]",Low,52,44,5,0,0,84.62,9.62,0.0,
+socio_economic_band,<30%,"(2k, 5k]",Middle,91,73,7,0,0,80.22,7.69,0.0,
+socio_economic_band,<30%,"(50k, 150k]",High,2,1,1,0,0,50.0,50.0,0.0,
+socio_economic_band,<30%,"(50k, 150k]",Low,2,2,0,0,0,100.0,0.0,0.0,
+socio_economic_band,<30%,"(50k, 150k]",Middle,5,5,0,0,0,100.0,0.0,0.0,
+socio_economic_band,<30%,"(5k, 15k]",High,19,16,2,0,0,84.21,10.53,0.0,
+socio_economic_band,<30%,"(5k, 15k]",Low,28,22,5,0,0,78.57,17.86,0.0,
+socio_economic_band,<30%,"(5k, 15k]",Middle,35,30,2,0,0,85.71,5.71,0.0,
+socio_economic_band,<30%,0,High,368,0,104,0,0,0.0,28.26,0.0,
+socio_economic_band,<30%,0,Low,450,0,153,0,0,0.0,34.0,0.0,
+socio_economic_band,<30%,0,Middle,711,0,215,0,0,0.0,30.24,0.0,
+socio_economic_band,<30%,Unknown,High,510,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,<30%,Unknown,Low,656,0,0,0,0,0.0,0.0,0.0,
+socio_economic_band,<30%,Unknown,Middle,1044,0,0,0,0,0.0,0.0,0.0,
+urban_rural,30-<50%,"(0, 2k]",Rural,15,13,13,0,0,86.67,86.67,0.0,
+urban_rural,30-<50%,"(0, 2k]",Urban,34,32,32,0,0,94.12,94.12,0.0,
+urban_rural,30-<50%,"(15k, 50k]",Urban,1,0,0,1,0,0.0,0.0,0.0,0.0
+urban_rural,30-<50%,"(2k, 5k]",Rural,80,0,0,76,0,0.0,0.0,0.0,0.0
+urban_rural,30-<50%,"(2k, 5k]",Urban,127,0,0,123,0,0.0,0.0,0.0,0.0
+urban_rural,30-<50%,"(5k, 15k]",Rural,12,0,0,10,0,0.0,0.0,0.0,0.0
+urban_rural,30-<50%,"(5k, 15k]",Urban,14,0,0,12,0,0.0,0.0,0.0,0.0
+urban_rural,30-<50%,0,Rural,67,33,2,0,0,49.25,2.99,0.0,
+urban_rural,30-<50%,0,Urban,124,64,5,0,0,51.61,4.03,0.0,
+urban_rural,30-<50%,Unknown,Rural,143,0,0,0,0,0.0,0.0,0.0,
+urban_rural,30-<50%,Unknown,Urban,224,0,0,0,0,0.0,0.0,0.0,
+urban_rural,50-<80%,"(15k, 50k]",Rural,3,0,0,3,0,0.0,0.0,0.0,0.0
+urban_rural,50-<80%,"(15k, 50k]",Urban,3,0,0,3,0,0.0,0.0,0.0,0.0
+urban_rural,50-<80%,"(2k, 5k]",Rural,47,0,0,42,0,0.0,0.0,0.0,0.0
+urban_rural,50-<80%,"(2k, 5k]",Urban,104,0,0,97,0,0.0,0.0,0.0,0.0
+urban_rural,50-<80%,"(5k, 15k]",Rural,57,0,0,52,0,0.0,0.0,0.0,0.0
+urban_rural,50-<80%,"(5k, 15k]",Urban,67,0,0,61,0,0.0,0.0,0.0,0.0
+urban_rural,50-<80%,0,Rural,62,14,0,0,0,22.58,0.0,0.0,
+urban_rural,50-<80%,0,Urban,125,45,0,0,0,36.0,0.0,0.0,
+urban_rural,50-<80%,Unknown,Rural,123,0,0,0,0,0.0,0.0,0.0,
+urban_rural,50-<80%,Unknown,Urban,220,0,0,0,0,0.0,0.0,0.0,
+urban_rural,80-<95%,"(15k, 50k]",Rural,4,0,0,4,0,0.0,0.0,0.0,0.0
+urban_rural,80-<95%,"(15k, 50k]",Urban,6,0,0,6,0,0.0,0.0,0.0,0.0
+urban_rural,80-<95%,"(50k, 150k]",Rural,1,0,0,1,0,0.0,0.0,0.0,0.0
+urban_rural,80-<95%,"(50k, 150k]",Urban,1,0,0,1,0,0.0,0.0,0.0,0.0
+urban_rural,80-<95%,"(5k, 15k]",Rural,87,0,0,80,0,0.0,0.0,0.0,0.0
+urban_rural,80-<95%,"(5k, 15k]",Urban,104,0,0,91,0,0.0,0.0,0.0,0.0
+urban_rural,80-<95%,0,Rural,57,14,0,0,0,24.56,0.0,0.0,
+urban_rural,80-<95%,0,Urban,69,22,0,0,0,31.88,0.0,0.0,
+urban_rural,80-<95%,Unknown,Rural,79,0,0,0,0,0.0,0.0,0.0,
+urban_rural,80-<95%,Unknown,Urban,135,0,0,0,0,0.0,0.0,0.0,
+urban_rural,95-100%,"(150k, 300k]",Rural,23,0,0,20,13,0.0,0.0,56.52,65.0
+urban_rural,95-100%,"(150k, 300k]",Urban,23,0,0,21,12,0.0,0.0,52.17,57.14
+urban_rural,95-100%,"(15k, 50k]",Rural,251,0,0,227,0,0.0,0.0,0.0,0.0
+urban_rural,95-100%,"(15k, 50k]",Urban,337,0,0,312,0,0.0,0.0,0.0,0.0
+urban_rural,95-100%,"(50k, 150k]",Rural,82,0,0,76,0,0.0,0.0,0.0,0.0
+urban_rural,95-100%,"(50k, 150k]",Urban,121,0,0,113,0,0.0,0.0,0.0,0.0
+urban_rural,95-100%,"(5k, 15k]",Rural,121,0,0,107,0,0.0,0.0,0.0,0.0
+urban_rural,95-100%,"(5k, 15k]",Urban,177,0,0,157,0,0.0,0.0,0.0,0.0
+urban_rural,95-100%,0,Rural,348,104,0,0,0,29.89,0.0,0.0,
+urban_rural,95-100%,0,Urban,481,155,0,0,0,32.22,0.0,0.0,
+urban_rural,95-100%,>300k,Rural,9,0,0,8,8,0.0,0.0,88.89,100.0
+urban_rural,95-100%,>300k,Urban,17,0,0,17,17,0.0,0.0,100.0,100.0
+urban_rural,95-100%,Unknown,Rural,520,0,0,0,0,0.0,0.0,0.0,
+urban_rural,95-100%,Unknown,Urban,706,0,0,0,0,0.0,0.0,0.0,
+urban_rural,<30%,"(0, 2k]",Rural,239,170,34,0,0,71.13,14.23,0.0,
+urban_rural,<30%,"(0, 2k]",Urban,396,277,59,0,0,69.95,14.9,0.0,
+urban_rural,<30%,"(15k, 50k]",Rural,13,10,1,0,0,76.92,7.69,0.0,
+urban_rural,<30%,"(15k, 50k]",Urban,18,11,4,0,0,61.11,22.22,0.0,
+urban_rural,<30%,"(2k, 5k]",Rural,65,55,6,0,0,84.62,9.23,0.0,
+urban_rural,<30%,"(2k, 5k]",Urban,116,86,11,0,0,74.14,9.48,0.0,
+urban_rural,<30%,"(50k, 150k]",Rural,2,2,0,0,0,100.0,0.0,0.0,
+urban_rural,<30%,"(50k, 150k]",Urban,7,6,1,0,0,85.71,14.29,0.0,
+urban_rural,<30%,"(5k, 15k]",Rural,32,27,4,0,0,84.38,12.5,0.0,
+urban_rural,<30%,"(5k, 15k]",Urban,50,41,5,0,0,82.0,10.0,0.0,
+urban_rural,<30%,0,Rural,531,0,161,0,0,0.0,30.32,0.0,
+urban_rural,<30%,0,Urban,998,0,311,0,0,0.0,31.16,0.0,
+urban_rural,<30%,Unknown,Rural,803,0,0,0,0,0.0,0.0,0.0,
+urban_rural,<30%,Unknown,Urban,1407,0,0,0,0,0.0,0.0,0.0,
