@@ -196,8 +196,6 @@ def follow_up_decision(row, stage, action_date, review_day, payment, sms_days, c
     """Return a proposed next step for the selected bill and action history."""
     if payment == "Fully paid" or row.balance == 0:
         return "success", "Closed", "Payment complete. Stop collection follow-up."
-    if stage == "Squad visited":
-        return "info", "Final stage reached", "Record the visit outcome and reconcile the balance. No repeat visit is scheduled."
     if row.recommended_action == "superseded":
         return "warning", "Check linked case", "Review the active bill for this consumer before contacting them."
     if not row.allowed_for_squad or row.recommended_action == "review_eligibility":
@@ -213,7 +211,11 @@ def follow_up_decision(row, stage, action_date, review_day, payment, sms_days, c
     delay = sms_days if stage == "SMS sent" else call_days
     deadline = action_date + timedelta(days=delay)
     if review_day < deadline:
-        return "info", "Wait for payment", f"Check again on {deadline:%d %b %Y} ({(deadline-review_day).days} days left)."
+        next_stage = "Call" if stage == "SMS sent" else "Squad review"
+        return "info", "Wait for payment", (
+            f"Check again on {deadline:%d %b %Y} ({(deadline-review_day).days} days left). "
+            f"If the balance remains unpaid, next action ({next_stage})."
+        )
     if stage == "SMS sent":
         if pd.isna(row.valid_mobile_flag) or row.valid_mobile_flag != 1:
             return "warning", "Contact review", "Verify the phone number before calling."
@@ -236,15 +238,37 @@ def follow_up_decision(row, stage, action_date, review_day, payment, sms_days, c
 
 
 def follow_up_panel(row, review_day, sms_days, call_days, minimum):
-    prefix = f"follow_{row.bill_id}_{review_day}_"
+    stages_by_recommendation = {
+        "call": ["Call answered", "Call unanswered"],
+        "sms": ["SMS sent", "Call answered", "Call unanswered"],
+        "sms_call": ["SMS sent", "Call answered", "Call unanswered"],
+        "squad": ["Squad visited"],
+    }
+    recommendation = row.recommended_action
+    if recommendation not in stages_by_recommendation:
+        return
+
+    prefix = f"follow_{row.bill_id}_{review_day}_{recommendation}_"
     with st.container(border=True):
         st.markdown("#### After-action follow-up")
-        st.caption(f"Scenario preview for {row.bill_id} on {review_day:%d %b %Y}. Inputs are temporary. This preview sends no messages and does not change the worklist.")
-        st.markdown(f"**SMS** → {sms_days} days → **Call** → {call_days} days → **Squad review**")
-        stage = st.selectbox("Last action or outcome", ["Select action", "SMS sent", "Call answered",
-                            "Call unanswered", "Squad visited"], key=prefix+"stage")
+        st.caption(f"Scenario preview for {row.bill_id} on {review_day:%d %b %Y}. Entries are temporary.")
+        if recommendation in ("sms", "sms_call"):
+            st.markdown(f"**SMS** → {sms_days} days → **Call** → {call_days} days → **Squad review**")
+        elif recommendation == "call":
+            st.markdown(f"**Call** → {call_days} days → **Squad review**")
+
+        stage = st.selectbox(
+            "Last action or outcome",
+            ["Select action", *stages_by_recommendation[recommendation]],
+            key=prefix+"stage",
+        )
         if stage == "Select action":
-            st.caption("Select the latest action taken. The bill recommendation alone does not start a timer.")
+            if recommendation != "squad":
+                st.info("**Next action (Record last action)** — Select the latest action taken to calculate the follow-up.")
+            return
+        if stage == "Squad visited":
+            st.date_input("Date of visit", value=None, min_value=row.bill_date.date(),
+                          max_value=review_day, key=prefix+"visit_date")
             return
         left, right = st.columns(2)
         action_date = left.date_input("Date of last action", value=None,
@@ -255,13 +279,13 @@ def follow_up_panel(row, review_day, sms_days, call_days, minimum):
         if payment == "Partly paid" and pd.notna(remaining) and remaining > 0:
             remaining = st.number_input("Remaining balance (INR)", min_value=0.0, value=0.0,
                                         step=100.0, key=prefix+stage+"_balance")
-        if action_date and stage != "Squad visited" and payment != "Fully paid" and row.balance != 0:
+        if action_date and payment != "Fully paid" and row.balance != 0:
             limit = sms_days if stage == "SMS sent" else call_days
             check_date = action_date + timedelta(days=limit)
             st.caption(f"Elapsed time {(review_day-action_date).days} days  /  Follow-up date {check_date:%d %b %Y}")
         level, title, explanation = follow_up_decision(
             row, stage, action_date, review_day, payment, sms_days, call_days, minimum, remaining)
-        getattr(st, level)(f"**Next action — {title}**  \n{explanation}")
+        getattr(st, level)(f"**Next action ({title})**  \n{explanation}")
 
 
 with lookup:
