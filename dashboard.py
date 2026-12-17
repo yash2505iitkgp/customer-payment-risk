@@ -1,3 +1,4 @@
+from datetime import timedelta
 from html import escape
 from pathlib import Path
 
@@ -145,7 +146,11 @@ with st.sidebar:
     threshold = st.number_input("Minimum overdue balance (INR)", 1, value=2000, step=100)
     cost = st.number_input("Cost per visit (INR)", 1, value=200, step=10)
     slots = st.number_input("Visit slots across all months", 0, value=50)
-    wait = st.number_input("Days overdue before SMS follow-up call", 1, value=5)
+    wait = st.number_input("Worklist call trigger (days past due)", 1, value=5)
+    st.subheader("Bill lookup follow-up")
+    sms_days = st.number_input("Days after SMS before calling", min_value=0, value=7, step=1)
+    call_days = st.number_input("Days after call before squad review", min_value=0, value=0, step=1)
+    st.caption("Example settings. Zero allows same-day review. Both call outcomes use the call timer. The worklist uses days past due because historical outreach dates are unavailable.")
     st.caption("High risk starts at 30%. The last available payment date is 16 Dec 2025. Confirm eligibility and current balance before any visit.")
 
 fields = ["bill_id", "recommended_action", "reason_code", "p_unpaid_at_60d", "p_paid_by_due"]
@@ -186,6 +191,79 @@ with overview:
         show_list(selected if choice == "all" else selected[actions.eq(choice)], "recommendations")
     st.caption("Linked cases are grouped to avoid duplicate outreach. A blank balance requires payment reconciliation.")
 
+def follow_up_decision(row, stage, action_date, review_day, payment, sms_days, call_days,
+                       minimum, remaining):
+    """Return a proposed next step for the selected bill and action history."""
+    if payment == "Fully paid" or row.balance == 0:
+        return "success", "Closed", "Payment complete. Stop collection follow-up."
+    if stage == "Squad visited":
+        return "info", "Final stage reached", "Record the visit outcome and reconcile the balance. No repeat visit is scheduled."
+    if row.recommended_action == "superseded":
+        return "warning", "Check linked case", "Review the active bill for this consumer before contacting them."
+    if not row.allowed_for_squad or row.recommended_action == "review_eligibility":
+        return "warning", "Eligibility review", "Confirm account protections, disputes and bill details with staff."
+    if pd.isna(row.balance) or payment == "Unconfirmed":
+        return "warning", "Verify payment", "Reconcile the outstanding amount before escalating."
+    if payment == "Partly paid" and not 0 < remaining < row.balance:
+        return "warning", "Check remaining amount", "Enter a positive balance below the original balance, or select Fully paid."
+    if action_date is None:
+        return "info", "Enter the action date", "The waiting period starts on the action date."
+    if not row.bill_date.date() <= action_date <= review_day:
+        return "warning", "Check action date", "Use a date from bill issue through the review date."
+    delay = sms_days if stage == "SMS sent" else call_days
+    deadline = action_date + timedelta(days=delay)
+    if review_day < deadline:
+        return "info", "Wait for payment", f"Check again on {deadline:%d %b %Y} ({(deadline-review_day).days} days left)."
+    if stage == "SMS sent":
+        if pd.isna(row.valid_mobile_flag) or row.valid_mobile_flag != 1:
+            return "warning", "Contact review", "Verify the phone number before calling."
+        return "info", "Call", f"The SMS waiting period ended on {deadline:%d %b %Y}. Confirm the balance before calling."
+    reason = "Call answered" if stage == "Call answered" else "Call unanswered"
+    checks = []
+    if row.days_past_due <= 0:
+        checks.append("due date has yet to pass")
+    if remaining < minimum:
+        checks.append(f"balance below INR {minimum:,}")
+    if row.p_unpaid_at_60d < .30:
+        checks.append("60-day risk below 30%")
+    if checks:
+        return "warning", "Squad review on hold", f"{reason}. " + " / ".join(checks) + "."
+    if payment == "Partly paid" or pd.isna(row["rank"]):
+        return "warning", "Refresh squad ranking", "Recheck the ledger and rank the remaining balance before allocating a slot."
+    if row.recommended_action == "waitlist":
+        return "info", "Squad waitlist", f"{reason}. Current rank {row['rank']} is outside visit capacity."
+    return "warning", "Squad visit proposed", f"{reason}. Balance remains open. Rank {row['rank']}. Staff approval required."
+
+
+def follow_up_panel(row, review_day, sms_days, call_days, minimum):
+    prefix = f"follow_{row.bill_id}_{review_day}_"
+    with st.container(border=True):
+        st.markdown("#### After-action follow-up")
+        st.caption(f"Scenario preview for {row.bill_id} on {review_day:%d %b %Y}. Inputs are temporary. This preview sends no messages and does not change the worklist.")
+        st.markdown(f"**SMS** → {sms_days} days → **Call** → {call_days} days → **Squad review**")
+        stage = st.selectbox("Last action or outcome", ["Select action", "SMS sent", "Call answered",
+                            "Call unanswered", "Squad visited"], key=prefix+"stage")
+        if stage == "Select action":
+            st.caption("Select the latest action taken. The bill recommendation alone does not start a timer.")
+            return
+        left, right = st.columns(2)
+        action_date = left.date_input("Date of last action", value=None,
+            min_value=row.bill_date.date(), max_value=review_day, key=prefix+stage+"_date")
+        payment = right.selectbox("Payment status at review",
+            ["Unconfirmed", "Still unpaid", "Partly paid", "Fully paid"], key=prefix+stage+"_payment")
+        remaining = row.balance
+        if payment == "Partly paid" and pd.notna(remaining) and remaining > 0:
+            remaining = st.number_input("Remaining balance (INR)", min_value=0.0, value=0.0,
+                                        step=100.0, key=prefix+stage+"_balance")
+        if action_date and stage != "Squad visited" and payment != "Fully paid" and row.balance != 0:
+            limit = sms_days if stage == "SMS sent" else call_days
+            check_date = action_date + timedelta(days=limit)
+            st.caption(f"Elapsed time {(review_day-action_date).days} days  /  Follow-up date {check_date:%d %b %Y}")
+        level, title, explanation = follow_up_decision(
+            row, stage, action_date, review_day, payment, sms_days, call_days, minimum, remaining)
+        getattr(st, level)(f"**Next action — {title}**  \n{explanation}")
+
+
 with lookup:
     st.subheader("Bill lookup")
     samples = selected.sort_values("rank").drop_duplicates("recommended_action")
@@ -200,7 +278,7 @@ with lookup:
         for _, row in found.sort_values("bill_date", ascending=False).iterrows():
             st.markdown(f"#### {row.bill_id}  /  {label(row.recommended_action)}")
             st.info(row.reason)
-            tiles([("At bill issue", label(row.issue_action)), ("Review recommendation", label(row.recommended_action)),
+            tiles([("At bill issue", label(row.issue_action)), ("Worklist recommendation", label(row.recommended_action)),
                    ("Balance (INR)", "Check ledger" if pd.isna(row.balance) else f"{row.balance:,.2f}"),
                    ("Days overdue", str(max(0, row.days_past_due)))])
             st.write(f"Due {row.due_date.date()}  |  Bill INR {row.total_payable:,.2f}  |  Linked receipts INR {row.linked_paid:,.2f}")
@@ -210,6 +288,8 @@ with lookup:
             if row.recommended_action == "superseded":
                 related = decisions[decisions.consumer_id.eq(row.consumer_id) & decisions.recommended_action.ne("superseded")]
                 st.write("Related bills", ", ".join(f"{r.bill_id} ({label(r.recommended_action)})" for r in related.itertuples()))
+
+            follow_up_panel(row, day, sms_days, call_days, threshold)
 
 with squad:
     st.subheader("Squad visit recommendations")
