@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Risk • Collections</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 36" width="35" height="35"><rect width="36" height="36" rx="10" fill="#69e2c2"/><path d="M21 5 9 20h8l-2 11 12-16h-9Z" fill="#101817"/></svg> Consumer Payment Risk</div><span id="mode">Sample data</span><button id="open">Load local data</button><input hidden id="file" type="file" accept=".json"><button id="settings">Policy settings</button></header>
+<main>
+<div class="row"><div><small>COLLECTIONS &nbsp; / &nbsp; OFFLINE REPLAY</small><h1 id="title">Overview</h1></div><label>Billing month<select id="month"></select></label></div>
+<div id="stats"></div><p id="status"></p>
+<nav id="tabs"></nav><section id="view"></section>
+<footer>Decision support only &nbsp; / &nbsp; No outreach is sent. Local files stay in this tab. Reload to clear.</footer>
+</main>
+<dialog id="panel"><form id="policy"><div class="row"><h2>Collection policy</h2><button type="button" id="close">Close</button></div>
+<p>Editable assumptions · High risk starts at 30%</p>
+<label>Review date<input type="date" id="day" max="2025-12-16" value="2025-12-16" required></label>
+<div id="fields"></div><p>Capacity applies across months. Follow-up timers apply only in Bill lookup.</p>
+<div class="row"><button type="reset">Reset defaults</button><button class="primary">Apply policy</button></div></form></dialog>
+<script src="rules.js"></script><script src="app.js"></script><script src="detail.js"></script></body></html>
+
